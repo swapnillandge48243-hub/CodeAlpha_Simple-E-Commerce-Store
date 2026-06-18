@@ -1,0 +1,16 @@
+# Django database (Your local testing data)
+db.sqlite3
+
+# Python bytecode/compiled cache files
+__pycache__/
+*.pyc
+
+# IDE configuration folders
+.vscode/
+
+# Exclude the large Java JDK folder
+oracleJdk-26/
+
+oracleJdk-26/
+node_modules/
+.env

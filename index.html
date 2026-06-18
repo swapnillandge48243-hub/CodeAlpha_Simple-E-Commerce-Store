@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevShop - Premium Gear</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <h1 class="logo">DevShop</h1>
+        <nav>
+            <a href="index.html" class="active">Products</a>
+            <a href="cart.html" class="cart-btn">Cart (<span id="cart-count">0</span>)</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2 class="section-title">Our Products</h2>
+        <div id="product-grid" class="product-grid">
+            
+            {% for product in products %}
+            <div class="product-card">
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" 
+                     onclick="openDetails('{{ product.name|escapejs }}', '{{ product.price }}', '{{ product.description|escapejs }}', '{{ product.image_url }}')">
+                <h3>{{ product.name }}</h3>
+                <p class="price">${{ product.price }}</p>
+                <button class="btn" onclick="addToCart('{{ product.id }}', '{{ product.name|escapejs }}', '{{ product.price }}', '{{ product.image_url }}')">Add to Cart</button>
+            </div>
+            {% empty %}
+            <p>No products available at the moment. Check back soon!</p>
+            {% endfor %}
+
+        </div>
+    </main>
+
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body">
+                <img id="modal-img" src="" alt="Product Image">
+                <div class="modal-info">
+                    <h2 id="modal-title"></h2>
+                    <p id="modal-price" class="price"></p>
+                    <p id="modal-desc"></p>
+                    <button id="modal-add-btn" class="btn">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize or load existing local storage cart tracking
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        // Dynamic Cart Badge Counter Updater
+        function updateCartCount() {
+            const countElement = document.getElementById('cart-count');
+            if (countElement) {
+                countElement.innerText = cart.reduce((sum, item) => sum + item.quantity, 0);
+            }
+        }
+
+        // Open Detail Modal Window populate with Django attributes
+        function openDetails(name, price, desc, img) {
+            document.getElementById('modal-img').src = img;
+            document.getElementById('modal-title').innerText = name;
+            document.getElementById('modal-price').innerText = `$${price}`;
+            document.getElementById('modal-desc').innerText = desc;
+            
+            // Assign direct click behavior event context to the modal's internal button
+            const addBtn = document.getElementById('modal-add-btn');
+            // We strip non-numeric indicators out using clean parseFloat handling
+            addBtn.onclick = () => {
+                // Find dynamic ID placeholder via model contexts if needed, or fall back to name signature matching
+                addToCart(name, name, price, img);
+                document.getElementById('product-modal').style.display = 'none';
+            };
+
+            document.getElementById('product-modal').style.display = 'block';
+        }
+
+        // Persistent Shopping Cart Push Functionality
+        function addToCart(id, name, price, img) {
+            const itemInCart = cart.find(item => item.id === id);
+
+            if (itemInCart) {
+                itemInCart.quantity++;
+            } else {
+                cart.push({ 
+                    id: id, 
+                    name: name, 
+                    price: parseFloat(price), 
+                    img: img, 
+                    quantity: 1 
+                });
+            }
+
+            // Lock values back down securely into browser state memory
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+        }
+
+        // Close Modal Controls
+        document.querySelector('.close-modal').onclick = () => {
+            document.getElementById('product-modal').style.display = 'none';
+        };
+
+        // Close Modal if user clicks anywhere outside of the center card panel layout box
+        window.onclick = (e) => {
+            const modal = document.getElementById('product-modal');
+            if (e.target == modal) {
+                modal.style.display = 'none';
+            }
+        };
+
+        // Bootstrap visual counters on immediate script mounting
+        updateCartCount();
+    </script>
+</body>
+</html>

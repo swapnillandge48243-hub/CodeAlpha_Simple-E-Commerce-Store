@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - DevShop</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <h1 class="logo">DevShop</h1>
+        <nav>
+            <a href="index.html">Products</a>
+            <a href="cart.html" class="active">Cart</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Your Shopping Cart</h2>
+        <div id="cart-container">
+            <div id="cart-items"></div>
+            
+            <div class="cart-summary">
+                <h3>Order Summary</h3>
+                <p>Total: <span id="cart-total" class="price">$0.00</span></p>
+                <button class="btn checkout-btn" onclick="processOrder()">Place Order</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        function renderCart() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const totalElement = document.getElementById('cart-total');
+            cartItemsContainer.innerHTML = '';
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p>Your cart is empty.</p>';
+                totalElement.innerText = '$0.00';
+                return;
+            }
+
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price * item.quantity;
+                const itemRow = document.createElement('div');
+                itemRow.className = 'cart-item';
+                itemRow.innerHTML = `
+                    <img src="${item.img}" alt="${item.name}">
+                    <div class="item-details">
+                        <h4>${item.name}</h4>
+                        <p class="price">$${item.price} x ${item.quantity}</p>
+                    </div>
+                    <button class="btn btn-danger" onclick="removeItem(${index})">Remove</button>
+                `;
+                cartItemsContainer.appendChild(itemRow);
+            });
+
+            totalElement.innerText = `$${total.toFixed(2)}`;
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        // Simulated Order Processing
+        function processOrder() {
+            if (cart.length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
+            
+            alert("Order Processed Successfully! Thank you for your purchase.");
+            localStorage.removeItem('cart'); // Clear cart data
+            window.location.href = 'index.html'; // Redirect to storefront
+        }
+
+        renderCart();
+    </script>
+</body>
+</html>

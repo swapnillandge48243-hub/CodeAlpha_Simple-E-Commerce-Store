@@ -1,0 +1,8 @@
+# Install Django
+pip install django
+
+# Create a new project named 'ecommerce'
+django-admin startproject ecommerce .
+
+# Create an app inside the project named 'store'
+python manage.py startapp store
